@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crossroad Solutions - Inventory System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-black: #1a1a1a;
+            --secondary-grey: #6c757d;
+            --light-grey: #f8f9fa;
+            --accent-yellow: #ffc107;
+            --dark-yellow: #e0a800;
+            --hover-grey: #e9ecef;
+        }
+
+        /* Optimized transitions - only on specific elements to reduce lag */
+
+        body {
+            background: linear-gradient(135deg, var(--light-grey) 0%, #ffffff 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: var(--primary-black);
+            animation: fadeIn 0.8s ease-in;
+            font-weight: 400;
+            line-height: 1.6;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-black) 0%, #2c2c2c 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-bottom: 3px solid var(--accent-yellow);
+        }
+
+        .navbar-brand {
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .navbar-brand img {
+            height: 40px;
+            margin-right: 12px;
+            transition: transform 0.2s ease;
+            will-change: transform;
+        }
+
+        .navbar-brand:hover img {
+            transform: rotate(5deg) scale(1.1);
+        }
+
+        .navbar-brand, .navbar-nav .nav-link, .navbar-text {
+            color: #fff !important;
+        }
+
+        .navbar-text {
+            color: var(--accent-yellow) !important;
+            font-weight: 500;
+        }
+
+        .container {
+            animation: fadeIn 0.8s ease-in 0.2s both;
+        }
+
+        .card {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            background: #ffffff;
+            will-change: transform;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.12);
+        }
+
+        .btn-primary, .btn-success {
+            background: linear-gradient(135deg, var(--accent-yellow) 0%, var(--dark-yellow) 100%);
+            border: none;
+            color: var(--primary-black);
+            font-weight: 600;
+            border-radius: 8px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            will-change: transform;
+        }
+
+        .btn-primary:hover, .btn-success:hover {
+            background: linear-gradient(135deg, var(--dark-yellow) 0%, #cc9a00 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(255,193,7,0.3);
+            color: var(--primary-black);
+        }
+
+        .btn-outline-primary {
+            border-color: var(--accent-yellow);
+            color: var(--accent-yellow);
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--accent-yellow);
+            color: var(--primary-black);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline-secondary {
+            border-color: var(--secondary-grey);
+            color: var(--secondary-grey);
+        }
+
+        .btn-outline-secondary:hover {
+            background: var(--secondary-grey);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline-danger {
+            border-color: #dc3545;
+            color: #dc3545;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            will-change: transform;
+        }
+
+        .btn-outline-danger:hover {
+            background: #dc3545;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(220,53,69,0.3);
+        }
+
+        h1, h2, h3, h4 {
+            color: var(--primary-black);
+            font-weight: 700;
+            position: relative;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: var(--accent-yellow);
+            border-radius: 2px;
+        }
+
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+            animation: slideIn 0.8s ease-out 0.4s both;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Ensure card and table container are centered */
+        .card.shadow-sm {
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .card-body {
+            padding: 0;
+            overflow-x: auto;
+        }
+
+        /* Override card-body padding for detail, form, and delete pages */
+        .card-body:not(.p-0) {
+            padding: 2rem !important;
+        }
+
+        .table-light {
+            background: linear-gradient(135deg, var(--light-grey) 0%, #ffffff 100%);
+            color: var(--primary-black);
+            font-weight: 600;
+        }
+
+        .table-striped > tbody > tr:nth-of-type(odd) > td {
+            background-color: rgba(248,249,250,0.5);
+        }
+
+        /* Table hover effects removed for performance */
+
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent-yellow);
+            box-shadow: 0 0 0 0.2rem rgba(255,193,7,0.25);
+        }
+
+        /* Input group hover removed for performance */
+
+        .shadow-sm {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1) !important;
+        }
+
+        .text-primary {
+            color: var(--primary-black) !important;
+        }
+
+        .d-flex.gap-2 > * {
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .d-flex.gap-2 > *:nth-child(1) { animation-delay: 0.1s; }
+        .d-flex.gap-2 > *:nth-child(2) { animation-delay: 0.2s; }
+
+        .row.g-2 > * {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .row.g-2 > *:nth-child(1) { animation-delay: 0.1s; }
+        .row.g-2 > *:nth-child(2) { animation-delay: 0.2s; }
+        .row.g-2 > *:nth-child(3) { animation-delay: 0.3s; }
+        .row.g-2 > *:nth-child(4) { animation-delay: 0.4s; }
+        .row.g-2 > *:nth-child(5) { animation-delay: 0.5s; }
+
+        /* Loading animation for buttons */
+        .btn:active {
+            animation: pulse 0.3s ease;
+        }
+
+        /* Responsive optimizations */
+        @media (max-width: 768px) {
+            .card:hover {
+                transform: none;
+            }
+            
+            /* Disable animations on mobile for better performance */
+            * {
+                animation-duration: 0s !important;
+                transition-duration: 0s !important;
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--light-grey);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--secondary-grey);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-yellow);
+        }
+
+        /* Enhanced styling for all pages */
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-black) 0%, #2c2c2c 100%) !important;
+            color: white !important;
+            border-bottom: 3px solid var(--accent-yellow);
+            font-weight: 600;
+        }
+
+        .card-header.bg-primary {
+            background: linear-gradient(135deg, var(--primary-black) 0%, #2c2c2c 100%) !important;
+            color: white !important;
+        }
+
+        .card-header.bg-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%) !important;
+            border-bottom: 3px solid #ffc107;
+            color: white !important;
+        }
+
+        /* Ensure card header text is always white */
+        .card-header h1, .card-header h2, .card-header h3, .card-header h4, .card-header h5, .card-header h6 {
+            color: white !important;
+        }
+
+        .card-header * {
+            color: white !important;
+        }
+
+        /* Form styling */
+        .form-control, .form-select, textarea {
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            font-family: 'Inter', sans-serif;
+            font-weight: 400;
+            padding: 0.75rem 1rem;
+        }
+
+        .form-control:focus, .form-select:focus, textarea:focus {
+            border-color: var(--accent-yellow);
+            box-shadow: 0 0 0 0.2rem rgba(255,193,7,0.25);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--primary-black);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Definition list styling for detail pages */
+        .dl-horizontal dt {
+            font-weight: 600;
+            color: var(--primary-black);
+        }
+
+        .dl-horizontal dd {
+            color: var(--primary-black);
+            margin-bottom: 1rem;
+        }
+
+        dl.row {
+            margin-bottom: 2rem;
+        }
+
+        dl.row dt {
+            font-weight: 600;
+            color: var(--primary-black);
+            font-size: 1rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        dl.row dd {
+            color: var(--primary-black);
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f0f0f0;
+            margin-bottom: 0;
+        }
+
+        /* Enhanced spacing for detail page buttons */
+        .card-body .btn {
+            margin-top: 1.5rem;
+            margin-right: 0.75rem;
+            padding: 0.75rem 1.5rem;
+        }
+
+        /* Button enhancements for all pages */
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            will-change: transform;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(220,53,69,0.3);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary-grey) 0%, #5a6268 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            will-change: transform;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #5a6268 0%, #545b62 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(108,117,125,0.3);
+            color: white;
+        }
+
+        /* Enhanced typography */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        h1 { font-size: 2.5rem; font-weight: 800; }
+        h2 { font-size: 2rem; font-weight: 700; }
+        h3 { font-size: 1.75rem; font-weight: 600; }
+        h4 { font-size: 1.5rem; font-weight: 600; }
+        h5 { font-size: 1.25rem; font-weight: 500; }
+        h6 { font-size: 1rem; font-weight: 500; }
+
+        /* Enhanced spacing and layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .mt-4 {
+            margin-top: 2rem !important;
+        }
+
+        .mb-3 {
+            margin-bottom: 1.5rem !important;
+        }
+
+        /* Form page specific styling */
+        .row.justify-content-center {
+            animation: fadeIn 0.8s ease-in 0.2s both;
+        }
+
+        /* Delete confirmation styling */
+        .card-body p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--primary-black);
+            margin-bottom: 1.5rem;
+            padding: 1rem 0;
+        }
+
+        .card-body strong {
+            color: var(--primary-black);
+            font-weight: 600;
+        }
+
+        /* Form styling enhancements */
+        .card-body form {
+            padding: 0.5rem 0;
+        }
+
+        .card-body .mb-3 {
+            margin-bottom: 1rem !important;
+        }
+
+        .card-body form label {
+            display: block;
+            margin-bottom: 0.375rem;
+            font-weight: 600;
+            color: var(--primary-black);
+            font-size: 0.9rem;
+        }
+
+        .card-body form input,
+        .card-body form select,
+        .card-body form textarea {
+            margin-bottom: 0;
+        }
+
+        /* Compact form field styling */
+        .form-control, .form-select {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        /* Make textarea fields taller for better content visibility */
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Table styling - absolutely no horizontal scroll */
+        .table {
+            table-layout: fixed;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        .table th, .table td {
+            text-align: center;
+            vertical-align: middle;
+            padding: 0.5rem 0.25rem;
+            font-size: 0.85rem;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            white-space: normal;
+        }
+        
+        /* Specific column widths to prevent overflow */
+        .table th:nth-child(1), .table td:nth-child(1) { width: 5%; }   /* # */
+        .table th:nth-child(2), .table td:nth-child(2) { width: 8%; }   /* Year */
+        .table th:nth-child(3), .table td:nth-child(3) { width: 10%; }  /* Status */
+        .table th:nth-child(4), .table td:nth-child(4) { width: 25%; }  /* Project Name */
+        .table th:nth-child(5), .table td:nth-child(5) { width: 15%; }  /* Owner */
+        .table th:nth-child(6), .table td:nth-child(6) { width: 12%; }  /* End User */
+        .table th:nth-child(7), .table td:nth-child(7) { width: 8%; }   /* Contract */
+        .table th:nth-child(8), .table td:nth-child(8) { width: 10%; }  /* Service */
+        .table th:nth-child(9), .table td:nth-child(9) { width: 9%; }   /* Start Date */
+        .table th:nth-child(10), .table td:nth-child(10) { width: 9%; } /* End Date */
+        .table th:nth-child(11), .table td:nth-child(11) { width: 9%; } /* Actions */
+        
+        /* Force no horizontal scrolling on any container */
+        .container, .card, .card-body {
+            overflow-x: hidden !important;
+        }
+        
+        /* Make sure body never scrolls horizontally */
+        body {
+            overflow-x: hidden !important;
+        }
+
+        /* Form button container */
+        .card-body form .btn {
+            margin-top: 0.75rem;
+            margin-right: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            font-size: 0.9rem;
+        }
+
+        /* Reduce spacing between form sections */
+        .card-body .row {
+            margin-bottom: 0.5rem;
+        }
+
+        .card-body .border-top {
+            margin-top: 1.5rem !important;
+            padding-top: 1rem !important;
+        }
+
+        /* Enhanced button spacing */
+        .btn + .btn {
+            margin-left: 0.5rem;
+        }
+
+        /* Table action buttons styling */
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.875rem;
+            border-radius: 6px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            white-space: nowrap;
+        }
+
+        /* Table action buttons container */
+        .table td:last-child {
+            white-space: nowrap;
+        }
+
+        .table .btn-group {
+            display: flex;
+            gap: 0.375rem;
+            align-items: center;
+        }
+
+        .btn-sm i {
+            font-size: 0.75rem;
+        }
+
+        /* Enhanced outline button styles for table */
+        .table .btn-outline-primary {
+            border-color: var(--accent-yellow);
+            color: var(--accent-yellow);
+            background: transparent;
+        }
+
+        .table .btn-outline-primary:hover {
+            background: var(--accent-yellow);
+            color: var(--primary-black);
+            border-color: var(--accent-yellow);
+        }
+
+        .table .btn-outline-danger {
+            border-color: #dc3545;
+            color: #dc3545;
+            background: transparent;
+        }
+
+        .table .btn-outline-danger:hover {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        /* Responsive enhancements */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+            
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.75rem; }
+            h3 { font-size: 1.5rem; }
+            
+            .btn + .btn {
+                margin-left: 0;
+                margin-top: 0.5rem;
+            }
+        }
+
+        /* Loading states */
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Focus states for accessibility */
+        .btn:focus, .form-control:focus, .form-select:focus {
+            outline: 2px solid var(--accent-yellow);
+            outline-offset: 2px;
+        }
+
+        /* Enhanced text visibility for all pages */
+        .card-body {
+            color: var(--primary-black);
+        }
+
+        .card-body p, .card-body div, .card-body span {
+            color: var(--primary-black);
+        }
+
+        /* Form field labels and text */
+        label, .form-label {
+            color: var(--primary-black) !important;
+            font-weight: 600;
+        }
+
+        /* Ensure all text in forms is visible */
+        .form-control, .form-select, textarea {
+            color: var(--primary-black) !important;
+        }
+
+        /* Table text visibility */
+        .table td, .table th {
+            color: var(--primary-black);
+        }
+
+        /* General text elements */
+        p, div, span, td, th, li {
+            color: var(--primary-black);
+        }
+
+        /* Links should remain distinguishable */
+        a {
+            color: var(--accent-yellow);
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--dark-yellow);
+            text-decoration: underline;
+        }
+
+        /* Print styles */
+        @media print {
+            .btn, .navbar {
+                display: none !important;
+            }
+            
+            .card {
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+            }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="/">
+            <img src="/static/company_logo.png" alt="Company Logo">
+            Inventory System
+        </a>
+        <span class="navbar-text ms-auto">Crossroad Solutions Inventory Management</span>
+    </div>
+</nav>
+{% block content %}{% endblock %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">{{ item.project_name }}</h3>
+        </div>
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">Year Awarded</dt>
+                <dd class="col-sm-9">{{ item.year_awarded }}</dd>
+                <dt class="col-sm-3">Status</dt>
+                <dd class="col-sm-9">{{ item.status }}</dd>
+                <dt class="col-sm-3">Project Owner</dt>
+                <dd class="col-sm-9">{{ item.project_owner }}</dd>
+                <dt class="col-sm-3">End User</dt>
+                <dd class="col-sm-9">{{ item.end_user }}</dd>
+                <dt class="col-sm-3">Contract/PO No</dt>
+                <dd class="col-sm-9">{{ item.contract_no }}</dd>
+                <dt class="col-sm-3">Service</dt>
+                <dd class="col-sm-9">{{ item.service }}</dd>
+                <dt class="col-sm-3">Start Date</dt>
+                <dd class="col-sm-9">{{ item.start_date }}</dd>
+                <dt class="col-sm-3">End Date</dt>
+                <dd class="col-sm-9">{{ item.end_date }}</dd>
+            </dl>
+            <a href="{% url 'inventory_edit' item.pk %}" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <a href="{% url 'inventory_delete' item.pk %}" class="btn btn-danger">
+                <i class="fas fa-trash"></i> Delete
+            </a>
+            <a href="{% url 'inventory_list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

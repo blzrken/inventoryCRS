@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="text-primary">Inventory List</h2>
+        <div class="d-flex gap-2">
+            <a href="{% url 'inventory_add' %}" class="btn btn-success">Add Item</a>
+            <a href="?" class="btn btn-outline-secondary d-flex align-items-center" title="Reset Filters">
+                <img src="/static/company_logo.png" alt="Reset" style="height: 22px; margin-right: 6px;"> Reset Filters
+            </a>
+        </div>
+    </div>
+    <form method="get" class="mb-3">
+        <div class="row g-2 align-items-center mb-2">
+            <div class="col-md-5">
+                <div class="input-group shadow-sm">
+                    <input type="text" name="q" class="form-control" placeholder="Search inventory..." value="{{ query|default:'' }}" aria-label="Search inventory">
+                    <button class="btn btn-outline-primary" type="submit">Search</button>
+                </div>
+            </div>
+            <div class="col-md-7">
+                <div class="row g-2">
+                    <div class="col">
+                        <select name="year_awarded" class="form-select" onchange="this.form.submit()">
+                            <option value="">Year</option>
+                            {% for y in years %}
+                                <option value="{{ y }}" {% if filters.year_awarded|stringformat:'s' == y|stringformat:'s' %}selected{% endif %}>{{ y }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col">
+                        <select name="status" class="form-select" onchange="this.form.submit()">
+                            <option value="">Status</option>
+                            {% for s in statuses %}
+                                <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col">
+                        <select name="service" class="form-select" onchange="this.form.submit()">
+                            <option value="">Service</option>
+                            {% for s in services %}
+                                <option value="{{ s }}" {% if filters.service == s %}selected{% endif %}>{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col">
+                        <select name="project_owner" class="form-select" onchange="this.form.submit()">
+                            <option value="">Owner</option>
+                            {% for o in owners %}
+                                <option value="{{ o }}" {% if filters.project_owner == o %}selected{% endif %}>{{ o }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col">
+                        <select name="end_user" class="form-select" onchange="this.form.submit()">
+                            <option value="">End User</option>
+                            {% for u in end_users %}
+                                {% if u %}
+                                <option value="{{ u }}" {% if filters.end_user == u %}selected{% endif %}>{{ u }}</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-2 mb-2">
+            <div class="col-md-3">
+                <input type="text" name="project_name" class="form-control" placeholder="Project Name" value="{{ filters.project_name }}" onchange="this.form.submit()">
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="contract_no" class="form-control" placeholder="Contract/PO No" value="{{ filters.contract_no }}" onchange="this.form.submit()">
+            </div>
+            <div class="col-md-3">
+                <label for="start-date-filter" class="form-label small text-muted mb-0">Start Date</label>
+                <input type="date" id="start-date-filter" name="start_date" class="form-control" placeholder="Start Date" value="{{ filters.start_date }}" onchange="this.form.submit()">
+            </div>
+            <div class="col-md-3">
+                <label for="end-date-filter" class="form-label small text-muted mb-0">End Date</label>
+                <input type="date" id="end-date-filter" name="end_date" class="form-control" placeholder="End Date" value="{{ filters.end_date }}" onchange="this.form.submit()">
+            </div>
+        </div>
+    </form>
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-striped mb-0" style="table-layout: auto; width: 100%;">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Year</th>
+                        <th>Status</th>
+                        <th>Project Name</th>
+                        <th>Owner</th>
+                        <th>End User</th>
+                        <th>Contract/PO No</th>
+                        <th>Service</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for item in items %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ item.year_awarded }}</td>
+                        <td>{{ item.status }}</td>
+                        <td><a href="{% url 'inventory_detail' item.pk %}">{{ item.project_name }}</a></td>
+                        <td>{{ item.project_owner }}</td>
+                        <td>{{ item.end_user }}</td>
+                        <td>{{ item.contract_no }}</td>
+                        <td>{{ item.service }}</td>
+                        <td>{{ item.start_date }}</td>
+                        <td>{{ item.end_date }}</td>
+                        <td>
+                            <div class="btn-group">
+                                <a href="{% url 'inventory_edit' item.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                                <a href="{% url 'inventory_delete' item.pk %}" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash"></i> Delete
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="11" class="text-center">No inventory items found.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
