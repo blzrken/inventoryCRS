@@ -4,7 +4,9 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="text-primary">Inventory List</h2>
         <div class="d-flex gap-2">
-            <a href="{% url 'inventory_add' %}" class="btn btn-success">Add Item</a>
+            {% if request.user.is_authenticated and request.user.userprofile.role in allowed_roles %}
+<a href="{% url 'inventory_add' %}" class="btn btn-success">Add Item</a>
+{% endif %}
             <a href="?" class="btn btn-outline-secondary d-flex align-items-center" title="Reset Filters">
                 <img src="/static/company_logo.png" alt="Reset" style="height: 22px; margin-right: 6px;"> Reset Filters
             </a>
@@ -115,12 +117,16 @@
                         <td>{{ item.end_date }}</td>
                         <td>
                             <div class="btn-group">
-                                <a href="{% url 'inventory_edit' item.pk %}" class="btn btn-sm btn-outline-primary">
-                                    <i class="fas fa-edit"></i> Edit
-                                </a>
-                                <a href="{% url 'inventory_delete' item.pk %}" class="btn btn-sm btn-outline-danger">
-                                    <i class="fas fa-trash"></i> Delete
-                                </a>
+                                {% if request.user.is_authenticated and request.user.userprofile.role in allowed_roles %}
+<a href="{% url 'inventory_edit' item.pk %}" class="btn btn-sm btn-outline-primary">
+    <i class="fas fa-edit"></i> Edit
+</a>
+<a href="{% url 'inventory_delete' item.pk %}" class="btn btn-sm btn-outline-danger">
+    <i class="fas fa-trash"></i> Delete
+</a>
+{% else %}
+<span class="text-muted small">View Only</span>
+{% endif %}
                             </div>
                         </td>
                     </tr>

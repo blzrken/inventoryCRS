@@ -24,12 +24,14 @@
                 <dt class="col-sm-3">End Date</dt>
                 <dd class="col-sm-9">{{ item.end_date }}</dd>
             </dl>
+            {% if request.user.is_authenticated and request.user.userprofile.role != 'level2' %}
             <a href="{% url 'inventory_edit' item.pk %}" class="btn btn-primary">
                 <i class="fas fa-edit"></i> Edit
             </a>
             <a href="{% url 'inventory_delete' item.pk %}" class="btn btn-danger">
                 <i class="fas fa-trash"></i> Delete
             </a>
+            {% endif %}
             <a href="{% url 'inventory_list' %}" class="btn btn-secondary">
                 <i class="fas fa-arrow-left"></i> Back to List
             </a>

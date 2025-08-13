@@ -1,4 +1,5 @@
 from django.db import models
+from django.contrib.auth.models import User
 
 class InventoryItem(models.Model):
     year_awarded = models.IntegerField()
@@ -13,3 +14,16 @@ class InventoryItem(models.Model):
 
     def __str__(self):
         return f"{self.project_name} ({self.status})"
+
+class UserProfile(models.Model):
+    ROLE_CHOICES = [
+        ('level1', 'Level 1 (Edit/Add/View)'),
+        ('level2', 'Level 2 (View Only)'),
+        ('level3', 'Level 3 (High Management - All Access)'),
+        ('admin', 'Admin (All Access)'),
+    ]
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='level2')
+
+    def __str__(self):
+        return f"{self.user.username} - {self.get_role_display()}"
